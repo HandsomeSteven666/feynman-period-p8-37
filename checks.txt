@@ -1,0 +1,21 @@
+$ python verify.py
+Power counting: 65,534 proper nonempty edge sets. Trees: 3,785.
+Trivalent identity and positivity: OK (before fixing x16).
+All three branches give the same D5 after sign choices.
+x 6:  D, factor, quotient (3042, 44, 178)  --> 2162 monomials
+x 7:  D, factor, quotient (2162, 44, 130)  --> 498 monomials
+x 8:  D, factor, quotient (498, 23, 44)  --> 102 monomials
+x 9:  D, factor, quotient (102, 5, 25)  --> 85 monomials
+x10:  D, factor, quotient (85, 1, 85)  --> 52 monomials
+x11:  D, factor, quotient (52, 5, 13)  --> 29 monomials
+D11, scaling, 11-term resultant and quartic identity: OK.
+Extra term relative to arXiv:1301.3056v1 (98): X Y^2 w^2.
+Rational sector coordinates, bounds and Jacobian: OK.
+Quartic discriminants and local charts: six points, nine point blow-ups.
+PASS. This verifies finite algebra only, not the period comparison theorem.
+
+$ python check_jacobian.py
+sector 2 signed ratios [1, 1, 1, 1]
+sector 3 signed ratios [-1, -1, -1, -1]
+sector 4 signed ratios [-1, -1, -1, -1]
+PASS: 12 exact full Jacobian tests. These are spot checks only.
