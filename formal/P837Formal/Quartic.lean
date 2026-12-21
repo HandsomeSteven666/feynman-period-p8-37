@@ -105,7 +105,7 @@ theorem blowup_volume_jac (r s t : R) :
       ![t, 0, r]]) = r ^ 2 := by
   rw [Matrix.det_fin_three]
   simp only [Matrix.of_apply, Matrix.cons_val_zero, Matrix.cons_val_one, Matrix.cons_val,
-    Matrix.head_cons, Fin.isValue]
+    Fin.isValue]
   ring
 
 end Polynomials
@@ -150,7 +150,7 @@ private theorem singular_d0 (a b c : ℂ) (hne : a ≠ 0 ∨ b ≠ 0 ∨ c ≠ 0
     · have hc_eq : c = -a := by linear_combination hac0
       subst hc_eq
       by_cases ha_z : a = 0
-      · subst ha_z; simp at hne; exact Or.inr (Or.inl ⟨rfl, rfl, hne⟩)
+      · subst ha_z; simp at hne; exact Or.inr (Or.inl ⟨rfl, neg_zero, hne⟩)
       · have hba0 : a ^ 2 * (b - a) = 0 := by linear_combination hd'
         have hba : b = a := by
           have := (mul_eq_zero.mp hba0).resolve_left (pow_ne_zero 2 ha_z)
