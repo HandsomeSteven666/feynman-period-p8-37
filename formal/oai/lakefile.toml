@@ -1,0 +1,17 @@
+name = "p837_oai"
+version = "0.1.0"
+defaultTargets = ["P837OAI"]
+
+[leanOptions]
+autoImplicit = false
+
+[[require]]
+name = "P837Formal"
+path = ".."
+
+[[require]]
+name = "oai_bench"
+path = "/home/antigravity/deps/oai-bench"
+
+[[lean_lib]]
+name = "P837OAI"
