@@ -6,6 +6,8 @@ import OAI.NumberTheory.Transcendence.Groups.Hodge.Tens
 import OAI.NumberTheory.Transcendence.MumfordTate.Realization.ArchTheory
 import OAI.NumberTheory.Transcendence.MumfordTate.Realization.PeriodPull
 import OAI.NumberTheory.Transcendence.Geo.Deligne.Mixed
+import OAI.NumberTheory.Transcendence.MumfordTate.Realization.ArchTate
+import OAI.NumberTheory.Transcendence.MumfordTate.Realization.PeriodCross
 
 /-!
 # Hodge-Theoretic Lifting and Theorem A Assembly
@@ -247,5 +249,115 @@ def theoremA_of_sector_realizations [MumfordTate.FrameMixed]
     rw [P837_eq_sum_normalIntegrals, Fin.sum_univ_three]
     push_cast
     rfl
+
+/-! ## Stage 1 shortcuts: pure weight-4 `(3,1)` and `𝔾_m` `(1,1)` classes -/
+
+/-- Any vector in `M.F p` of a mixed Hodge structure with `M.W (w - 1) = ⊥`, `M.W w = ⊤`,
+and `M.F (p + 1) = ⊥` lies strictly in the single Deligne piece `I^{p, w - p}`. -/
+theorem mhs_bidegree_of_pure_weight_top_F {n : Type} [DecidableEq n] [Fintype n]
+    {M : MHS n} {w p : ℤ} {v : n → ℂ}
+    (hW_bot : M.W (w - 1) = ⊥)
+    (hW_top : M.W w = ⊤)
+    (hF_bot : M.F (p + 1) = ⊥)
+    (hvF : v ∈ M.F p) :
+    v ∈ hodgeSpace M.action (p, w - p) := by
+  rw [M.hodgeSpace_eq]
+  have hM := M.internal
+  have hproj_zero : ∀ i : ℤ × ℤ, i ≠ (p, w - p) → hM.proj i v = 0 := by
+    intro i hi
+    have hmem_i : hM.proj i v ∈ M.piece i := hM.proj_mem i v
+    by_cases h1 : i.1 + i.2 ≤ w - 1
+    · have hw : hM.proj i v ∈ M.W (w - 1) := M.opposed.monoW h1 (M.piece_le_W i hmem_i)
+      rwa [hW_bot, Submodule.mem_bot] at hw
+    · by_cases h2 : i.1 + i.2 ≤ w
+      · by_cases h3 : p ≤ i.1
+        · by_cases h4 : p + 1 ≤ i.1
+          · have hf : hM.proj i v ∈ M.F (p + 1) := M.opposed.antiF h4 (M.piece_le_F i hmem_i)
+            rwa [hF_bot, Submodule.mem_bot] at hf
+          · exfalso
+            apply hi
+            exact Prod.ext (by omega) (by omega)
+        · have hv_part : v ∈ DirectSum.part M.piece (fun j : ℤ × ℤ => p ≤ j.1) := by
+            rwa [← M.F_eq p]
+          exact hM.proj_eq_zero_of_mem_part hv_part h3
+      · have hv_top : v ∈ M.W w := by rw [hW_top]; trivial
+        have hv_part : v ∈ DirectSum.part M.piece (fun j : ℤ × ℤ => j.1 + j.2 ≤ w) := by
+          rwa [← M.W_eq w]
+        exact hM.proj_eq_zero_of_mem_part hv_part h2
+  have hmem_singleton : v ∈ DirectSum.part M.piece (fun i : ℤ × ℤ => i = (p, w - p)) :=
+    hM.mem_part.mpr fun i hi => hproj_zero i hi
+  have hpart_eq : DirectSum.part M.piece (fun i : ℤ × ℤ => i = (p, w - p)) = M.piece (p, w - p) := by
+    unfold DirectSum.part
+    apply le_antisymm
+    · refine iSup₂_le fun i hi => ?_
+      subst hi; exact le_rfl
+    · exact le_iSup₂_of_le (p, w - p) rfl le_rfl
+  exact hpart_eq ▸ hmem_singleton
+
+/-- Specialization to `(p, q) = (3, 1)` for weight 4 (`paper.tex` Prop. `prop:quarticclass`,
+bypassing K3/adjunction/Serre duality/residue nonvanishing). -/
+theorem mhs_bidegree_3_1_of_pure_weight4_F3 {n : Type} [DecidableEq n] [Fintype n]
+    {M : MHS n} {v : n → ℂ}
+    (hW3 : M.W 3 = ⊥) (hW4 : M.W 4 = ⊤) (hF4 : M.F 4 = ⊥) (hvF : v ∈ M.F 3) :
+    v ∈ hodgeSpace M.action (3, 1) := by
+  simpa using mhs_bidegree_of_pure_weight_top_F (w := 4) (p := 3) hW3 hW4 hF4 hvF
+
+/-- Framed `U₃` version of the weight-4 `(3, 1)` shortcut: `F⁴ H³(U₃) = ⊥` is discharged
+automatically via `Cell.F_eq_bot_of_lt`. -/
+theorem cell_bidegree_3_1_of_weight4_F3 [MumfordTate.FrameMixed]
+    {U₃ : SchFT ℚ} {n : Type} [DecidableEq n] [Fintype n]
+    (r : (Cell.single U₃).Frames (algebraMap ℚ ℂ) 3 n)
+    {v : n → ℂ}
+    (hW3 : (Cell.single U₃).W (algebraMap ℚ ℂ) ℂ 3 3 = ⊥)
+    (hW4 : (Cell.single U₃).W (algebraMap ℚ ℂ) ℂ 3 4 = ⊤)
+    (hvF : v ∈ r.F 3) :
+    v ∈ hodgeSpace r.hod (3, 1) := by
+  have hker : LinearMap.ker r.B = ⊥ := LinearMap.ker_eq_bot.mpr r.bijective_B.injective
+  have hW_bot : r.mhs.W 3 = ⊥ := by
+    rw [Cell.Frames.mhs_W, Cell.Frames.W, hW3, Submodule.comap_bot, hker]
+  have hW_top : r.mhs.W 4 = ⊤ := by
+    rw [Cell.Frames.mhs_W, Cell.Frames.W, hW4, Submodule.comap_top]
+  have hF_bot : r.mhs.F 4 = ⊥ := by
+    rw [Cell.Frames.mhs_F, Cell.Frames.F,
+      Cell.F_eq_bot_of_lt (Cell.single U₃) (algebraMap ℚ ℂ) 3 (fun _ => show (3 : ℤ) - 0 < 4 by omega),
+      Submodule.comap_bot, hker]
+  rw [← Cell.Frames.mhs_action]
+  exact mhs_bidegree_3_1_of_pure_weight4_F3 hW_bot hW_top hF_bot (by rwa [Cell.Frames.mhs_F])
+
+/-- Every vector in `H¹(𝔾_m)` has pure Hodge bidegree `(1, 1)` (via built `gm_frames_hod`). -/
+theorem gm_bidegree_1_1 [MumfordTate.ArchTateTheory] (v : Unit → ℂ) :
+    v ∈ hodgeSpace (AlgebraicGeometry.Gm.frames (algebraMap ℚ ℂ)).hod (1, 1) := by
+  refine mem_hodgeSpace.mpr fun t => ?_
+  funext u
+  cases u
+  simp only [Matrix.mulVec, dotProduct, Finset.univ_unique, PUnit.default_eq_unit,
+    Finset.sum_singleton, Pi.smul_apply, smul_eq_mul, hodgeChar_apply, zpow_one]
+  change (gl1 ((AlgebraicGeometry.Gm.frames (algebraMap ℚ ℂ)).hod t)).val * v () =
+    (t.1 : ℂ) * (t.2 : ℂ) * v ()
+  rw [MumfordTate.gm_frames_hod]
+  rfl
+
+/-- Combined `eq:absolute` shortcut: ten `H¹(𝔾_m)` classes tensored with a weight-4 `F³` class
+on `U₃` lie in `hodgeSpace ... (13, 11)`. -/
+theorem gm10_U3_bidegree_13_11 [MumfordTate.ArchTateTheory]
+    {U₃ : SchFT ℚ} {β : Type} [DecidableEq β] [Fintype β]
+    (r_U3 : (Cell.single U₃).Frames (algebraMap ℚ ℂ) 3 β)
+    (v_gm : Fin 10 → (Unit → ℂ))
+    {v_U3 : β → ℂ}
+    (hW3 : (Cell.single U₃).W (algebraMap ℚ ℂ) ℂ 3 3 = ⊥)
+    (hW4 : (Cell.single U₃).W (algebraMap ℚ ℂ) ℂ 3 4 = ⊤)
+    (hvF : v_U3 ∈ r_U3.F 3) :
+    vecTensor (iterVecTensor 10 v_gm) v_U3 ∈
+      hodgeSpace
+        (fun t => glTens (iterGlTens 10 (fun _ => (AlgebraicGeometry.Gm.frames (algebraMap ℚ ℂ)).hod) t,
+          r_U3.hod t))
+        (13, 11) :=
+  kunneth_bidegree_13_11
+    (fun _ => (AlgebraicGeometry.Gm.frames (algebraMap ℚ ℂ)).hod)
+    v_gm
+    (fun j => gm_bidegree_1_1 (v_gm j))
+    r_U3.hod
+    v_U3
+    (cell_bidegree_3_1_of_weight4_F3 r_U3 hW3 hW4 hvF)
 
 end P837OAI.HodgeLift
