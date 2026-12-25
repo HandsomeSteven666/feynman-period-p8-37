@@ -18,6 +18,7 @@ import P837Formal.NormalForm
 import P837Formal.NormalFormJac
 import P837Formal.NormalFormHelpers
 import P837Formal.NormalFormMap
+import P837Formal.NormalFormInv
 
 /-!
 # Formal verification project for the eight-loop Feynman period P(8,37)
