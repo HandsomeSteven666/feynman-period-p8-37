@@ -178,6 +178,7 @@ theorem laplacianRed_matches_edges (i j : Fin 8) :
   rw [laplacianRed_eq_int, laplacianRedInt, Matrix.of_apply]
   split_ifs <;> simp
 
+set_option maxHeartbeats 800000 in
 private theorem lu_eq : laplacianRed = luL * luU := by
   ext i j
   rw [Matrix.mul_apply, Fin.sum_univ_eight]

@@ -96,7 +96,7 @@ theorem network_to_quartic_cancellation {K : Type*} [Field K]
 tracks `(1 / (r₀^2 (B_* + y₀)^2))` through `1 / (f₀ fᵢ)` and the `x₁, ℓ, r, s, t, p, A, B, C, h, z, (X,Y,w)` steps. -/
 theorem sector_to_five_cancellation {K : Type*} [Field K]
     (u v Φ m η Δ_V : K)
-    (hu : u ≠ 0) (hv : v ≠ 0) (huv : u + v ≠ 0)
+    (_hu : u ≠ 0) (_hv : v ≠ 0) (_huv : u + v ≠ 0)
     (hΦ : Φ ≠ 0) (hmη : m + η ≠ 0) (hΔ : Δ_V ≠ 0) :
     -- All three branch determinants `[u, u+v]`, `[u+v, v]`, `[u, v]` equal `D₅ = -Φ^2 (m + η) Δ_V`.
     (1 / (Φ ^ 2 * (m + η) * Δ_V) * (m + η) = 1 / (Φ ^ 2 * Δ_V)) := by
