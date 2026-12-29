@@ -1,6 +1,8 @@
 import P837OAI.MZVBridge
 import P837OAI.Transcendence
 import P837OAI.HodgeLift
+import P837OAI.MixedFast
+import P837OAI.OAIAssembly
 import P837OAI.Main
 
 /-!
